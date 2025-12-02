@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Sogang Major Blend</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    :root {
+      --bg: #050816;
+      --card: #101827;
+      --accent: #f97316;
+      --accent-soft: #facc6b;
+      --text-main: #f9fafb;
+      --text-sub: #9ca3af;
+      --border-subtle: #1f2937;
+      --btn-bg: #111827;
+      --btn-hover: #1f2937;
+      --btn-correct: #16a34a;
+      --btn-wrong: #dc2626;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+        sans-serif;
+      background: radial-gradient(circle at top, #1f2937 0, #020617 55%);
+      color: var(--text-main);
+    }
+
+    .app {
+      width: 100%;
+      max-width: 520px;
+      padding: 16px;
+    }
+
+    .card {
+      background: rgba(15, 23, 42, 0.96);
+      border-radius: 20px;
+      padding: 20px 18px 18px;
+      border: 1px solid var(--border-subtle);
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.45);
+      backdrop-filter: blur(18px);
+    }
+
+    header h1 {
+      margin: 0 0 4px;
+      font-size: 1.35rem;
+      letter-spacing: 0.03em;
+    }
+
+    header p {
+      margin: 0;
+      font-size: 0.8rem;
+      color: var(--text-sub);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 10px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.4);
+      font-size: 0.68rem;
+      color: #e5e7eb;
+      background: radial-gradient(circle at top left, #1d2442 0, #020617 60%);
+    }
+
+    .badge-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: conic-gradient(
+        from 180deg,
+        #fb7185,
+        #f97316,
+        #facc15,
+        #22c55e,
+        #38bdf8,
+        #a855f7,
+        #fb7185
+      );
+    }
+
+    .color-box {
+      margin-top: 16px;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      border-radius: 18px;
+      border: 1px solid rgba(148, 163, 184, 0.5);
+      background: #111827;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .color-box-inner {
+      width: 88%;
+      height: 76%;
+      border-radius: 14px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+    }
+
+    .color-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 10px;
+      font-size: 0.78rem;
+      color: var(--text-sub);
+    }
+
+    .color-meta-hex {
+      font-family: "SF Mono", ui-monospace, Menlo, Monaco, Consolas,
+        "Liberation Mono", "Courier New", monospace;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.4);
+      color: #e5e7eb;
+    }
+
+    .status-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-top: 14px;
+    }
+
+    .status-main {
+      font-size: 0.78rem;
+      color: var(--text-sub);
+    }
+
+    .status-main span {
+      color: var(--accent-soft);
+      font-weight: 600;
+    }
+
+    .status-score {
+      font-size: 0.8rem;
+      color: #e5e7eb;
+      font-weight: 600;
+    }
+
+    .choices {
+      margin-top: 12px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+
+    .choice-btn {
+      width: 100%;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.5);
+      background: var(--btn-bg);
+      color: #e5e7eb;
+      padding: 9px 14px;
+      font-size: 0.8rem;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      transition: background 0.16s ease, transform 0.08s ease,
+        border-color 0.16s ease;
+    }
+
+    .choice-btn span.label {
+      white-space: normal;
+    }
+
+    .choice-btn span.tag {
+      font-size: 0.68rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.9);
+      color: var(--text-sub);
+      border: 1px solid rgba(148, 163, 184, 0.5);
+    }
+
+    .choice-btn:hover {
+      background: var(--btn-hover);
+      transform: translateY(-1px);
+    }
+
+    .choice-btn.correct {
+      background: rgba(22, 163, 74, 0.16);
+      border-color: var(--btn-correct);
+    }
+
+    .choice-btn.wrong {
+      background: rgba(220, 38, 38, 0.16);
+      border-color: var(--btn-wrong);
+    }
+
+    .choice-btn:disabled {
+      cursor: default;
+      opacity: 0.92;
+      transform: none;
+    }
+
+    .feedback {
+      min-height: 18px;
+      margin-top: 10px;
+      font-size: 0.78rem;
+      color: var(--text-sub);
+    }
+
+    .feedback.correct {
+      color: #4ade80;
+    }
+
+    .feedback.wrong {
+      color: #f97373;
+    }
+
+    .controls {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 6px;
+    }
+
+    .next-btn {
+      border-radius: 999px;
+      border: none;
+      background: linear-gradient(135deg, #f97316, #facc15);
+      color: #111827;
+      font-size: 0.8rem;
+      padding: 7px 14px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      box-shadow: 0 10px 22px rgba(234, 179, 8, 0.25);
+      transition: transform 0.08s ease, box-shadow 0.12s ease;
+    }
+
+    .next-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 14px 30px rgba(234, 179, 8, 0.3);
+    }
+
+    .next-btn:disabled {
+      opacity: 0.4;
+      cursor: default;
+      box-shadow: none;
+      transform: none;
+    }
+
+    footer {
+      margin-top: 12px;
+      text-align: center;
+      font-size: 0.7rem;
+      color: var(--text-sub);
+    }
+
+    @media (min-width: 640px) {
+      header h1 {
+        font-size: 1.5rem;
+      }
+      .card {
+        padding: 22px 22px 20px;
+        border-radius: 22px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="card">
+      <header>
+        <h1>Sogang, Craft Your Spectrum</h1>
+        <p>Guess which majors blend into this color.</p>
+        <div class="badge">
+          <div class="badge-dot"></div>
+          <span>Sogang Major Blend Demo</span>
+        </div>
+      </header>
+
+      <section class="game">
+        <div class="color-box">
+          <div class="color-box-inner" id="colorBox"></div>
+        </div>
+        <div class="color-meta">
+          <span id="colorLabel">Blend color</span>
+          <span class="color-meta-hex" id="colorHex">#000000</span>
+        </div>
+
+        <div class="status-row">
+          <div class="status-main">
+            Round <span id="roundText">1</span> / <span id="totalRounds">1</span>
+          </div>
+          <div class="status-score">
+            Score: <span id="scoreText">0</span>
+          </div>
+        </div>
+
+        <div class="choices" id="choicesContainer"></div>
+
+        <div class="feedback" id="feedback"></div>
+
+        <div class="controls">
+          <button class="next-btn" id="nextBtn" disabled>
+            Next
+            <span>➜</span>
+          </button>
+        </div>
+      </section>
+    </div>
+
+    <footer>
+      Prototype for introducing Sogang University’s multi-major system through
+      color &amp; major blends.
+    </footer>
+  </div>
+
+  <script>
+    // 간단한 예시 데이터: 색 + 정답 전공조합 + 보기들
+    const QUESTIONS = [
+      {
+        color: "#a855f7",
+        label: "Violet blend",
+        correct: "Media & Tech + Art & Technology",
+        options: [
+          "Economics + Business Administration",
+          "Media & Tech + Art & Technology",
+          "Computer Science + Mathematics"
+        ]
+      },
+      {
+        color: "#f97316",
+        label: "Warm orange",
+        correct: "Business Administration + Economics",
+        options: [
+          "Business Administration + Economics",
+          "Psychology + Art & Technology",
+          "Journalism & Broadcasting + Korean Language"
+        ]
+      },
+      {
+        color: "#22c55e",
+        label: "Fresh green",
+        correct: "AI + Mathematics",
+        options: [
+          "AI + Mathematics",
+          "Journalism & Broadcasting + Philosophy",
+          "Media & Tech + Sociology"
+        ]
+      },
+      {
+        color: "#38bdf8",
+        label: "Digital blue",
+        correct: "Computer Science + Art & Technology",
+        options: [
+          "Journalism & Broadcasting + Business Administration",
+          "Computer Science + Art & Technology",
+          "Economics + Sociology"
+        ]
+      },
+      {
+        color: "#fb7185",
+        label: "Soft coral",
+        correct: "Journalism & Broadcasting + Media & Tech",
+        options: [
+          "Journalism & Broadcasting + Media & Tech",
+          "Physics + Computer Science",
+          "Art & Technology + Economics"
+        ]
+      },
+      {
+        color: "#fde047",
+        label: "Bright yellow",
+        correct: "Education + Art & Technology",
+        options: [
+          "Education + Art & Technology",
+          "Business Administration + AI",
+          "Media & Tech + Theology"
+        ]
+      }
+    ];
+
+    // 게임 상태
+    let shuffledQuestions = [];
+    let currentIndex = 0;
+    let score = 0;
+
+    const colorBox = document.getElementById("colorBox");
+    const colorHex = document.getElementById("colorHex");
+    const colorLabel = document.getElementById("colorLabel");
+    const roundText = document.getElementById("roundText");
+    const totalRounds = document.getElementById("totalRounds");
+    const scoreText = document.getElementById("scoreText");
+    const choicesContainer = document.getElementById("choicesContainer");
+    const feedbackEl = document.getElementById("feedback");
+    const nextBtn = document.getElementById("nextBtn");
+
+    function shuffle(array) {
+      const arr = [...array];
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    function initGame() {
+      shuffledQuestions = shuffle(QUESTIONS);
+      currentIndex = 0;
+      score = 0;
+      totalRounds.textContent = shuffledQuestions.length;
+      scoreText.textContent = score;
+      loadQuestion();
+    }
+
+    function loadQuestion() {
+      const q = shuffledQuestions[currentIndex];
+      // 색 박스 & 정보 표시
+      colorBox.style.background = q.color;
+      colorHex.textContent = q.color.toUpperCase();
+      colorLabel.textContent = q.label;
+
+      roundText.textContent = currentIndex + 1;
+      feedbackEl.textContent = "";
+      feedbackEl.className = "feedback";
+      nextBtn.disabled = true;
+
+      // 보기 버튼 생성
+      choicesContainer.innerHTML = "";
+      const shuffledOptions = shuffle(q.options);
+      shuffledOptions.forEach((opt) => {
+        const btn = document.createElement("button");
+        btn.className = "choice-btn";
+        btn.innerHTML = `
+          <span class="label">${opt}</span>
+          <span class="tag">Major blend</span>
+        `;
+        btn.addEventListener("click", () => handleChoice(btn, opt, q.correct));
+        choicesContainer.appendChild(btn);
+      });
+    }
+
+    function handleChoice(button, selected, correct) {
+      // 이미 선택 후에는 더 못 누르게
+      const buttons = choicesContainer.querySelectorAll(".choice-btn");
+      buttons.forEach((b) => (b.disabled = true));
+
+      if (selected === correct) {
+        button.classList.add("correct");
+        feedbackEl.textContent = "Correct – this is the Sogang-style blend.";
+        feedbackEl.classList.add("correct");
+        score += 1;
+        scoreText.textContent = score;
+      } else {
+        button.classList.add("wrong");
+        feedbackEl.textContent = `Wrong – correct answer: ${correct}`;
+        feedbackEl.classList.add("wrong");
+        // 정답 버튼에 표시
+        buttons.forEach((b) => {
+          const label = b.querySelector(".label").textContent.trim();
+          if (label === correct) {
+            b.classList.add("correct");
+          }
+        });
+      }
+
+      nextBtn.disabled = false;
+      if (currentIndex === shuffledQuestions.length - 1) {
+        nextBtn.textContent = "Restart";
+      } else {
+        nextBtn.textContent = "Next";
+      }
+    }
+
+    nextBtn.addEventListener("click", () => {
+      if (currentIndex === shuffledQuestions.length - 1) {
+        initGame();
+      } else {
+        currentIndex += 1;
+        loadQuestion();
+      }
+    });
+
+    // 시작
+    initGame();
+  </script>
+</body>
+</html>
